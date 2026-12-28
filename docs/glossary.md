@@ -1,4 +1,4 @@
-# Glossário: linguagem ubíqua da Loja Ágil
+# Glossário: linguagem ubíqua da Loja Prime
 
 Termos usados nas conversas com o negócio (português) e o nome correspondente no código (inglês).
 Se um termo não está aqui, ele ainda não faz parte do domínio: discuta antes de criar código com ele.

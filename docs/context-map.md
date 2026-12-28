@@ -1,4 +1,4 @@
-# Context map da Loja Ágil
+# Context map da Loja Prime
 
 ```mermaid
 flowchart LR
