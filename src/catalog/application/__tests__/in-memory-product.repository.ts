@@ -1,4 +1,4 @@
-import type { Sku } from '../../domain/sku.value-object.js';
+import type { Sku } from '../../../shared/domain/sku.value-object.js';
 import type { UniqueId } from '../../../shared/domain/unique-id.value-object.js';
 import type { ProductSnapshot } from '../../domain/product.entity.js';
 import type { ProductRepository } from '../ports/product.repository.js';
