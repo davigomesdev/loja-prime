@@ -1,5 +1,5 @@
-import { StockQuantity } from './stock-quantity.value-object.js';
 import { InvalidStockQuantityError } from './invalid-stock-quantity.error.js';
+import { StockQuantity } from './stock-quantity.value-object.js';
 
 describe('StockQuantity', () => {
   it('should hold a whole number of units', () => {
