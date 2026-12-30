@@ -1,4 +1,6 @@
 import { ValueObject } from '../../shared/domain/value-object.js';
+import { InsufficientStockError } from './insufficient-stock.error.js';
+import { ReservedStockExceededError } from './reserved-stock-exceeded.error.js';
 import { StockBelowReservedError } from './stock-below-reserved.error.js';
 import { StockQuantity } from './stock-quantity.value-object.js';
 
@@ -14,30 +16,54 @@ export type StockLevelChange = {
 
 /** Físico e reservado de um item; disponível = físico − reservado (RN07). */
 export class StockLevel extends ValueObject<StockLevelProps> {
-  public static of(onHand: StockQuantity, reserved: StockQuantity): StockLevel {
+  static of(onHand: StockQuantity, reserved: StockQuantity): StockLevel {
     if (onHand.isLessThan(reserved)) {
       throw new StockBelowReservedError(onHand.toNumber(), reserved.toNumber());
     }
     return new StockLevel({ onHand, reserved });
   }
 
-  public static empty(): StockLevel {
+  static fromPrimitives(onHand: number, reserved: number): StockLevel {
+    return StockLevel.of(StockQuantity.of(onHand), StockQuantity.of(reserved));
+  }
+
+  static empty(): StockLevel {
     return StockLevel.of(StockQuantity.zero(), StockQuantity.zero());
   }
 
-  public receive(quantity: StockQuantity): StockLevel {
+  receive(quantity: StockQuantity): StockLevel {
     return StockLevel.of(this.props.onHand.add(quantity), this.props.reserved);
   }
 
-  public countedAs(counted: StockQuantity): StockLevel {
+  countedAs(counted: StockQuantity): StockLevel {
     return StockLevel.of(counted, this.props.reserved);
   }
 
-  public available(): StockQuantity {
+  reserve(quantity: StockQuantity): StockLevel {
+    const available = this.available();
+    if (available.isLessThan(quantity)) {
+      throw new InsufficientStockError(
+        quantity.toNumber(),
+        available.toNumber(),
+      );
+    }
+    return StockLevel.of(this.props.onHand, this.props.reserved.add(quantity));
+  }
+
+  release(quantity: StockQuantity): StockLevel {
+    return StockLevel.of(this.props.onHand, this.takeReserved(quantity));
+  }
+
+  commit(quantity: StockQuantity): StockLevel {
+    const reserved = this.takeReserved(quantity);
+    return StockLevel.of(this.props.onHand.subtract(quantity), reserved);
+  }
+
+  available(): StockQuantity {
     return this.props.onHand.subtract(this.props.reserved);
   }
 
-  public changeTo(next: StockLevel): StockLevelChange {
+  changeTo(next: StockLevel): StockLevelChange {
     const current = this.toPrimitives();
     const after = next.toPrimitives();
     return {
@@ -46,10 +72,21 @@ export class StockLevel extends ValueObject<StockLevelProps> {
     };
   }
 
-  public toPrimitives(): { onHand: number; reserved: number } {
+  toPrimitives(): { onHand: number; reserved: number } {
     return {
       onHand: this.props.onHand.toNumber(),
       reserved: this.props.reserved.toNumber(),
     };
+  }
+
+  private takeReserved(quantity: StockQuantity): StockQuantity {
+    const { reserved } = this.props;
+    if (reserved.isLessThan(quantity)) {
+      throw new ReservedStockExceededError(
+        quantity.toNumber(),
+        reserved.toNumber(),
+      );
+    }
+    return reserved.subtract(quantity);
   }
 }
