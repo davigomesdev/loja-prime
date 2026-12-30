@@ -1,8 +1,6 @@
 import { Money } from './money.value-object.js';
 import { InvalidMoneyError } from './invalid-money.error.js';
 
-import { describe, expect, it } from 'vitest';
-
 describe('Money', () => {
   it('should hold an amount in cents', () => {
     expect(Money.fromCents(4990).toCents()).toBe(4990);
