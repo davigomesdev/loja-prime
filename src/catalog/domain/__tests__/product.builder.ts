@@ -13,6 +13,10 @@ export class ProductBuilder {
     active: true,
   };
 
+  public withId(id: string): this {
+    return this.with({ id });
+  }
+
   public withSku(sku: string): this {
     return this.with({ sku });
   }
